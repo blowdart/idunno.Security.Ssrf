@@ -7,10 +7,38 @@ These are just guidelines, not rules, so feel free to use your own judgement, an
 
 ## Building locally
 
-You will need, at a minimum, a [.NET SDK 10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) installed.
+You will need, at a minimum, a [.NET SDK 11](https://dotnet.microsoft.com/en-us/download/dotnet/11.0) installed.
 
 If you want to use Visual Studio you will need [Visual Studio 2026](https://visualstudio.microsoft.com/downloads/) with the
 ASP.NET and web development workload installed. Visual Studio 2026 community edition will work just fine.
+
+## Running tests
+
+The libraries target .NET 8, 9, 10 and 11, and every target framework is built. `dotnet test` and Visual Studio's Test
+Explorer only run the net10.0 and net11.0 tests by default, so you need the .NET 10 runtime as well as the .NET 11
+runtime that comes with the SDK. Visual Studio does not ask you to install the out-of-support .NET 8 and 9 runtimes.
+
+To run the tests on every target framework, run this from the repository root in PowerShell 7:
+
+```powershell
+./test.ps1 -AllFrameworks
+```
+
+`test.ps1` builds the solution, installs a private copy of the .NET runtime for each target framework, plus the SDK
+`global.json` selects, into a per-user folder (`%LOCALAPPDATA%\idunno.Security.Ssrf\test-runtimes` on Windows), and runs
+every framework's tests with that copy. Nothing is installed machine-wide, and later runs update the private runtimes
+to their latest patch. If an update can't be downloaded, the runtimes already in the folder are used, with a warning.
+
+* With no switches, `test.ps1` runs a fast incremental build without analyzers, then the net10.0 and net11.0 tests.
+* `-AllFrameworks` runs the tests on every target framework.
+* `-Full` runs the clean, analyzer-enabled build and tests every target framework, matching CI. Use it before committing.
+
+Logs, the build binary log, JUnit results and timings are kept under `TestResults/test-runs/`.
+
+If you already have the runtimes installed, you can test every framework without the script by setting the
+`TestAllTargetFrameworks` environment variable, or MSBuild property, to `true` for both the build and the test run.
+Set `TestTargetFrameworks` to a semicolon-separated list, such as `net11.0`, to choose which frameworks are tested
+instead. CI tests every framework.
 
 ## Issues
 

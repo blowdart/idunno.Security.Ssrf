@@ -20,6 +20,8 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   BUILD_OUTPUT: ${{ github.workspace }}/nupkgs
   ATTESTATION_INPUT: ${{ github.workspace }}/attestation
+  # Build every target framework's tests as test applications, so dotnet test runs them all, not only net10.0 and net11.0.
+  TestAllTargetFrameworks: true
 
 permissions:
   contents: read
@@ -47,6 +49,7 @@ jobs:
       with:
         dotnet-version: | 
           10.0.x
+          11.0.x
 
     - name: 'Check coherence'
       run: dotnet run .build/CoherenceChecks.cs
@@ -74,6 +77,7 @@ jobs:
           8.0.x
           9.0.x
           10.0.x
+          11.0.x
 
     - name: 'Build'
       run: dotnet build --configuration Release --property:PublicRelease=false

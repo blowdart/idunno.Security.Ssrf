@@ -1,0 +1,27 @@
+<Project>
+  <Import Project="..\Directory.Build.targets" />
+
+  <!-- Every target framework is built, but only the builds for the frameworks in TestTargetFrameworks (net10.0 and
+       net11.0 by default) are test applications, so dotnet test and Visual Studio only run the net10.0 and net11.0 tests.
+       TestAllTargetFrameworks=true makes every framework a test application; test.ps1 -AllFrameworks and the CI and
+       release workflows set it. Set either for both the build and the test run.
+       This is a .targets file so it is evaluated after the test packages' props set IsTestProject. -->
+  <PropertyGroup>
+    <TestTargetFrameworks Condition="'$(TestTargetFrameworks)' == ''">net10.0;net11.0</TestTargetFrameworks>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' != '' and '$(TestAllTargetFrameworks)' != 'true' and !$([System.String]::Copy(';$(TestTargetFrameworks);').Contains(';$(TargetFramework);'))">
+    <IsTestProject>false</IsTestProject>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <_IdunnoExcludedTestTargetFramework>true</_IdunnoExcludedTestTargetFramework>
+  </PropertyGroup>
+
+  <!-- The test packages' props declare these capabilities regardless of IsTestProject. Visual Studio Test Explorer
+       uses them to choose test sources, and would otherwise try to run the excluded builds through VSTest. -->
+  <ItemGroup Condition="'$(_IdunnoExcludedTestTargetFramework)' == 'true'">
+    <ProjectCapability Remove="TestContainer" />
+    <ProjectCapability Remove="TestingPlatformServer" />
+    <ProjectCapability Remove="TestingPlatformServer.ExitOnProcessExitCapability" />
+    <ProjectCapability Remove="TestingPlatformServer.UseListTestsOptionForDiscoveryCapability" />
+  </ItemGroup>
+</Project>

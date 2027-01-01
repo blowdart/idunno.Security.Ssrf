@@ -45,4 +45,5 @@ If you make code changes, do not complete without checking the relevant code bui
 
 ## Running tests
 
-* To build and run tests in the repo use the `dotnet test` command from the root of the repository.
+* To build and run tests in the repo use the `dotnet test` command from the root of the repository. This runs only the net10.0 and net11.0 tests.
+* To run the tests on every target framework, run `./test.ps1 -AllFrameworks` (or `./test.ps1 -Full` for the clean, analyzer-enabled build) from the root of the repository; it installs private runtimes for the out-of-support frameworks.
