@@ -23,6 +23,8 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
   TEST_RESULTS: ${{ github.workspace }}/TestResults
   COVERAGE_REPORT: ${{ github.workspace}}/coveragereport
+  # Build every target framework's tests as test applications, so dotnet test runs them all, not only net10.0 and net11.0.
+  TestAllTargetFrameworks: true
 
 jobs:
   build:
@@ -50,6 +52,7 @@ jobs:
           8.0.x
           9.0.x
           10.0.x
+          11.0.x
 
     - name: 'Report SDK versions'
       run : dotnet --info
